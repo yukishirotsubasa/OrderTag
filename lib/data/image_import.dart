@@ -1,0 +1,102 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+
+import 'database.dart';
+import 'providers.dart';
+
+enum PickSource { camera, gallery }
+
+const _systemChannel = MethodChannel('ordertag/system');
+const _maxSide = 2048.0;
+
+Future<void> openAppSettings() => _systemChannel.invokeMethod('openAppSettings');
+
+/// Picks menu images (camera: one, gallery: multiple), stores them in the
+/// app directory (long side ≤ 2048px) and returns them. Empty when cancelled.
+Future<List<StoredImage>> pickMenuImages(
+  BuildContext context,
+  WidgetRef ref,
+  PickSource source,
+) async {
+  final picker = ImagePicker();
+  final store = ref.read(imageStoreProvider);
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final List<XFile> files;
+    if (source == PickSource.camera) {
+      final f = await picker.pickImage(
+        source: ImageSource.camera,
+        maxWidth: _maxSide,
+        maxHeight: _maxSide,
+        imageQuality: 90,
+      );
+      files = [?f];
+    } else {
+      files = await picker.pickMultiImage(
+        maxWidth: _maxSide,
+        maxHeight: _maxSide,
+        imageQuality: 90,
+      );
+    }
+    return [for (final f in files) await store.import(f.path)];
+  } on PlatformException catch (e) {
+    if (e.code == 'camera_access_denied' || e.code == 'photo_access_denied') {
+      messenger.showSnackBar(
+        SnackBar(
+          content: const Text('沒有相機權限'),
+          action: SnackBarAction(label: '前往設定', onPressed: openAppSettings),
+        ),
+      );
+      return const [];
+    }
+    rethrow;
+  }
+}
+
+/// Picks one small picture for an image icon.
+Future<StoredImage?> pickIconImage(WidgetRef ref) async {
+  final f = await ImagePicker().pickImage(
+    source: ImageSource.gallery,
+    maxWidth: 512,
+    maxHeight: 512,
+    imageQuality: 90,
+  );
+  if (f == null) return null;
+  return ref.read(imageStoreProvider).import(f.path);
+}
+
+/// Bottom sheet asking camera or gallery.
+Future<PickSource?> askPickSource(BuildContext context) {
+  return showModalBottomSheet<PickSource>(
+    context: context,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.photo_camera_outlined),
+            title: const Text('拍照'),
+            onTap: () => Navigator.pop(context, PickSource.camera),
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: const Text('相簿（可多選）'),
+            onTap: () => Navigator.pop(context, PickSource.gallery),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+String _two(int v) => v.toString().padLeft(2, '0');
+
+/// `YYYY-MM-DD HH:mm`
+String timeRecordName(DateTime t) =>
+    '${t.year}-${_two(t.month)}-${_two(t.day)} ${_two(t.hour)}:${_two(t.minute)}';
+
+/// `餐廳名 YYYY/MM/DD`
+String restaurantRecordName(String restaurant, DateTime t) =>
+    '$restaurant ${t.year}/${_two(t.month)}/${_two(t.day)}';
