@@ -188,9 +188,13 @@ class _RestaurantEditScreenState extends ConsumerState<RestaurantEditScreen> {
     final item = _items[index];
     final store = ref.watch(imageStoreProvider);
     final cs = Theme.of(context).colorScheme;
+    // Whole menu visible (contain) so pages stay recognizable.
     final picture = ClipRRect(
       borderRadius: BorderRadius.circular(6),
-      child: Image.file(store.file(item.image.fileName), fit: BoxFit.cover, cacheWidth: 512),
+      child: ColoredBox(
+        color: cs.surfaceContainerHighest,
+        child: Image.file(store.file(item.image.fileName), fit: BoxFit.contain, cacheWidth: 512),
+      ),
     );
 
     final content = Stack(

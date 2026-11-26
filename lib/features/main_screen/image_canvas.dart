@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -137,6 +138,8 @@ class _ImageCanvasState extends ConsumerState<ImageCanvas> {
       top: screen.dy - size.height / 2 - extra,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        // Count the touch-slop distance too, so the icon ends under the finger.
+        dragStartBehavior: DragStartBehavior.down,
         onTap: () => widget.onTapIcon(icon),
         onPanStart: (_) => setState(() {
           _draggingId = icon.id;

@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'database.dart';
+import 'image_store.dart';
 import 'providers.dart';
 
 enum PickSource { camera, gallery }
@@ -40,7 +43,7 @@ Future<List<StoredImage>> pickMenuImages(
         imageQuality: 90,
       );
     }
-    return [for (final f in files) await store.import(f.path)];
+    return [for (final f in files) await _importAndDiscard(store, f)];
   } on PlatformException catch (e) {
     if (e.code == 'camera_access_denied' || e.code == 'photo_access_denied') {
       messenger.showSnackBar(
@@ -55,6 +58,18 @@ Future<List<StoredImage>> pickMenuImages(
   }
 }
 
+/// Copies the picker result into the store, then removes the picker's
+/// temporary copy (image_picker writes scaled files into the app cache).
+Future<StoredImage> _importAndDiscard(ImageStore store, XFile f) async {
+  final stored = await store.import(f.path);
+  try {
+    await File(f.path).delete();
+  } on FileSystemException {
+    // Not ours to delete (or already gone); harmless.
+  }
+  return stored;
+}
+
 /// Picks one small picture for an image icon.
 Future<StoredImage?> pickIconImage(WidgetRef ref) async {
   final f = await ImagePicker().pickImage(
@@ -64,7 +79,7 @@ Future<StoredImage?> pickIconImage(WidgetRef ref) async {
     imageQuality: 90,
   );
   if (f == null) return null;
-  return ref.read(imageStoreProvider).import(f.path);
+  return _importAndDiscard(ref.read(imageStoreProvider), f);
 }
 
 /// Bottom sheet asking camera or gallery.

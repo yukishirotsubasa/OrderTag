@@ -98,6 +98,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                   ),
                   if (_placingStyleId != null && !_carouselOpen)
                     const Positioned(left: 0, right: 0, bottom: 12, child: Center(child: _Hint())),
+                  // Overlay (not in the Column) so the image area keeps its size.
+                  if (_confirmingDelete && _moving != null)
+                    Positioned(left: 0, right: 0, bottom: 0, child: _buildDeleteBar(context)),
                   if (_carouselOpen && _pageController != null)
                     Positioned.fill(
                       child: ImageCarousel(
@@ -119,7 +122,6 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                 ],
               ),
             ),
-            if (_confirmingDelete && _moving != null) _buildDeleteBar(context),
             ShortcutBar(
               selectedStyleId: _placingStyleId,
               onSelect: (style) => setState(() {

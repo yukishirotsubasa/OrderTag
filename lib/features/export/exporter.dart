@@ -31,6 +31,10 @@ Future<void> exportImages(
   final settings = await db.watchSettings().first;
 
   final tmp = await getTemporaryDirectory();
+  // Previous exports are no longer needed once a new one starts.
+  await for (final e in tmp.list()) {
+    if (e is File && p.basename(e.path).startsWith('order_')) await e.delete();
+  }
   final files = <File>[];
   for (final image in images) {
     final icons = await db.placedIconsOf(image.id);

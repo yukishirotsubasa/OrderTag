@@ -144,7 +144,9 @@ class IconSticker extends ConsumerWidget {
           border: Border.all(color: Theme.of(context).colorScheme.primary, width: 2.5),
           borderRadius: BorderRadius.circular(height),
         ),
-        child: Padding(padding: const EdgeInsets.all(3), child: sticker),
+        // DecoratedBox does not inset its child for the border, so the padding
+        // covers border (2.5) + gap (3) = 5.5 — matches ImageCanvas' offset.
+        child: Padding(padding: const EdgeInsets.all(5.5), child: sticker),
       );
     }
     return sticker;
