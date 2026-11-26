@@ -1,0 +1,2 @@
+# 換行規範：不論工作區寫成什麼，進 repo 一律 LF。
+*               text=auto eol=lf
