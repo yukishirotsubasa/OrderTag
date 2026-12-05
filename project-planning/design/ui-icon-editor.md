@@ -1,6 +1,6 @@
 ---
 keywords: [圖標建立器, 新增圖標, 編輯圖標, 大小覆寫, IconEditorScreen]
-updated: 2026-11-26
+updated: 2026-12-05
 ---
 
 # 圖標建立器
@@ -15,7 +15,7 @@ updated: 2026-11-26
 |---|---|---|
 | AppBar | ✕ 關閉、標題「新增圖標」或「編輯圖標」、「完成」 | — |
 | 類型分頁 | 文字/數字、Emoji、圖片 | `feature-icon-style` |
-| 內容輸入 | 文字框／Emoji 選擇／從相簿選圖 | `feature-icon-style` |
+| 內容輸入 | 文字框／內建 30 個常用 Emoji 的選取格（✅❤️⭐🌶️🧊🔥 等，不提供系統 Emoji 鍵盤輸入以外的自訂清單）／從相簿選圖（縮到長邊 512px） | `feature-icon-style` |
 | 大小 | 「使用全域大小」開關；關閉時顯示 0.5×–2× 滑桿 | `feature-icon-style` |
 | 釘選 | 「釘選到常用」勾選框 | `feature-icon-style` |
 | 預覽 | 同一圖標分別疊在淺色、深色、彩色菜單底上的實際樣子 | `feature-icon-style` |
