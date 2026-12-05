@@ -6,6 +6,7 @@ import '../../data/database.dart';
 import '../../data/image_import.dart';
 import '../../data/providers.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/haptics.dart';
 
 class _EditImage {
   _EditImage(this.image, {this.id, this.isNew = false});
@@ -71,9 +72,10 @@ class _RestaurantEditScreenState extends ConsumerState<RestaurantEditScreen> {
           !const ListEquality<int?>().equals([for (final i in _items) i.id], _savedOrder));
 
   Future<bool> _save() async {
+    final messenger = ScaffoldMessenger.of(context);
     final name = _name.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('請輸入名稱')));
+      messenger.showSnackBar(const SnackBar(content: Text('請輸入名稱')));
       return false;
     }
     final kept = _items.where((i) => !i.removed).toList();
@@ -87,6 +89,10 @@ class _RestaurantEditScreenState extends ConsumerState<RestaurantEditScreen> {
         if (i.isNew && i.removed) i.image.fileName,
     ]);
     await _load();
+    Haptics.tap();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('已儲存')));
     return true;
   }
 
@@ -132,6 +138,7 @@ class _RestaurantEditScreenState extends ConsumerState<RestaurantEditScreen> {
 
   void _move(int from, int to) {
     if (from == to) return;
+    Haptics.tap();
     setState(() => _items.insert(to, _items.removeAt(from)));
   }
 

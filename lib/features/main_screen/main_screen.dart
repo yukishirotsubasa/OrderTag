@@ -5,6 +5,7 @@ import '../../data/database.dart';
 import '../../data/image_import.dart';
 import '../../data/providers.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/haptics.dart';
 import '../../widgets/sticker.dart';
 import '../export/exporter.dart';
 import '../icons/icon_editor_screen.dart';
@@ -107,7 +108,10 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                         images: images,
                         controller: _pageController!,
                         currentIndex: _carouselIndex,
-                        onPageChanged: (i) => setState(() => _carouselIndex = i),
+                        onPageChanged: (i) {
+                          Haptics.tick();
+                          setState(() => _carouselIndex = i);
+                        },
                         onConfirm: () => setState(() {
                           _index = _carouselIndex;
                           _closeCarousel();
@@ -124,11 +128,14 @@ class _MainScreenState extends ConsumerState<MainScreen> {
             ),
             ShortcutBar(
               selectedStyleId: _placingStyleId,
-              onSelect: (style) => setState(() {
-                _moving = null;
-                _confirmingDelete = false;
-                _placingStyleId = _placingStyleId == style.id ? null : style.id;
-              }),
+              onSelect: (style) {
+                Haptics.tick();
+                setState(() {
+                  _moving = null;
+                  _confirmingDelete = false;
+                  _placingStyleId = _placingStyleId == style.id ? null : style.id;
+                });
+              },
               onAdd: () => Navigator.push(
                 context,
                 MaterialPageRoute<void>(builder: (_) => const IconEditorScreen()),
@@ -220,6 +227,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
             onPressed: () async {
               final files = await _db.deletePlacedIcon(_moving!.id);
               await ref.read(imageStoreProvider).deleteAll(files);
+              Haptics.confirm();
               setState(() {
                 _moving = null;
                 _confirmingDelete = false;
@@ -244,6 +252,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
             ? _pageController?.nextPage(duration: _anim, curve: Curves.easeOut)
             : _pageController?.previousPage(duration: _anim, curve: Curves.easeOut);
       } else {
+        if (n > 1) {
+          // Wrapping around gets a firmer tap than a normal step.
+          final next = _index + delta;
+          next < 0 || next >= n ? Haptics.tap() : Haptics.tick();
+        }
         setState(() {
           _index = (_index + delta + n) % n;
           _moving = null;
@@ -306,9 +319,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     final placing = _placingStyleId;
     final moving = _moving;
     if (placing != null) {
+      Haptics.confirm();
       setState(() => _placingStyleId = null);
       await _db.placeIcon(image.id, placing, p.dx, p.dy);
     } else if (moving != null) {
+      Haptics.confirm();
       // One tap-move is one action: leave move mode afterwards.
       setState(() {
         _moving = null;
@@ -319,6 +334,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   }
 
   void _onTapIcon(PlacedIcon icon) {
+    Haptics.tick();
     setState(() {
       _confirmingDelete = false;
       if (_moving?.id == icon.id) {
@@ -342,6 +358,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
   Future<void> _onCarouselLongPress(List<RecordImage> images, int index) async {
     final n = images.length;
+    // GestureDetector.onLongPress gives no feedback of its own.
+    Haptics.confirm();
     final action = await showModalBottomSheet<String>(
       context: context,
       builder: (context) => SafeArea(
@@ -392,6 +410,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     final moved = ids.removeAt(index);
     ids.insert(target, moved);
     await _db.reorderRecordImages(ids);
+    // Fired first: the page change below is a jump, and its own tick is then
+    // dropped by the throttle in Haptics.
+    Haptics.tap();
     final page = _pageController?.page?.round();
     setState(() => _carouselIndex = target);
     if (page != null && n > 1) _pageController?.jumpToPage(page - index + target);

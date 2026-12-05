@@ -2,8 +2,8 @@
 
 ## 全域
 
-- [product.md](product.md) — 產品目標、使用者、Android 平台與刪除確認等全域約束
-  keywords: 點餐小幫手, 點餐紀錄, 圖標, 常用餐廳, Android
+- [product.md](product.md) — 產品目標、使用者、Android 平台與刪除確認、震動回饋等全域約束
+  keywords: 點餐小幫手, 點餐紀錄, 圖標, 常用餐廳, Android, 震動回饋
 - [tech-stack.md](tech-stack.md) — Flutter 與各套件選型
   keywords: Flutter, Dart, Riverpod, drift, image_picker, share_plus
 
@@ -14,7 +14,7 @@
 - [design/feature-icon-style.md](design/feature-icon-style.md) — 圖標類型、貼紙式外觀、大小、常用／最近、隱藏與還原
   keywords: 圖標樣式, 圖標庫, 常用, 最近, 歷史圖標, IconStyle, 圖標大小, 配色
 - [design/feature-icon-placement.md](design/feature-icon-placement.md) — 在圖片上放置、拖曳、移動模式與刪除圖標
-  keywords: 放置模式, 移動模式, 拖曳, 刪除圖標, PlacedIcon, 快捷列
+  keywords: 放置模式, 移動模式, 拖曳, 刪除圖標, PlacedIcon, 快捷列, 震動回饋
 - [design/feature-restaurant.md](design/feature-restaurant.md) — 常用餐廳的儲存、編輯與套用
   keywords: 常用餐廳, 儲存, 餐廳編輯, Restaurant, RestaurantImage
 - [design/feature-export.md](design/feature-export.md) — 帶圖標圖片的分享與存到相簿

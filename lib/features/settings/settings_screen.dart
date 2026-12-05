@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/database.dart';
 import '../../data/providers.dart';
+import '../../widgets/haptics.dart';
 import '../../widgets/sticker.dart';
 import '../navigation.dart';
 
@@ -50,7 +51,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     max: maxIconScale,
                     divisions: 15,
                     value: scale,
-                    onChanged: (v) => setState(() => _draggingScale = v),
+                    onChanged: (v) {
+                      if (v != scale) Haptics.tick();
+                      setState(() => _draggingScale = v);
+                    },
                     onChangeEnd: (v) async {
                       await db.updateSettings(globalScale: v);
                       if (mounted) setState(() => _draggingScale = null);

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'haptics.dart';
+
 Future<bool> confirmDelete(
   BuildContext context, {
   required String title,
@@ -14,7 +16,10 @@ Future<bool> confirmDelete(
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
         TextButton(
-          onPressed: () => Navigator.pop(context, true),
+          onPressed: () {
+            Haptics.confirm();
+            Navigator.pop(context, true);
+          },
           style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
           child: Text(confirmLabel),
         ),

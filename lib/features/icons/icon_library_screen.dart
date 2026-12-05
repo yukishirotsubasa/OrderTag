@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/haptics.dart';
 import '../../widgets/sticker.dart';
 import '../navigation.dart';
 import 'icon_editor_screen.dart';
@@ -72,6 +73,8 @@ class _IconLibraryScreenState extends ConsumerState<IconLibraryScreen> {
             SliverToBoxAdapter(child: header('常用')),
             SliverReorderableList(
               itemCount: pinned.length,
+              onReorderStart: (_) => Haptics.tick(),
+              onReorderEnd: (_) => Haptics.tap(),
               onReorder: (oldIndex, newIndex) async {
                 final list = [...pinned];
                 if (newIndex > oldIndex) newIndex -= 1;
@@ -138,7 +141,10 @@ class _IconLibraryScreenState extends ConsumerState<IconLibraryScreen> {
           Text(trailing, style: theme.textTheme.bodySmall),
           IconButton(
             tooltip: s.pinned ? '取消釘選' : '釘選',
-            onPressed: () => _db.setPinned(s.id, !s.pinned),
+            onPressed: () {
+              Haptics.tick();
+              _db.setPinned(s.id, !s.pinned);
+            },
             icon: Icon(
               s.pinned ? Icons.push_pin : Icons.push_pin_outlined,
               color: s.pinned ? theme.colorScheme.primary : theme.colorScheme.outline,
@@ -165,10 +171,36 @@ class _IconLibraryScreenState extends ConsumerState<IconLibraryScreen> {
         if ((usage[s.id] ?? 0) > 0) return true;
         return confirmDelete(context, title: '刪除「${styleLabel(s)}」？');
       },
+      // Light tick when the swipe passes the point of no return.
+      onUpdate: (d) {
+        if (d.reached && !d.previousReached) Haptics.tick();
+      },
       onDismissed: (_) async {
+        final messenger = ScaffoldMessenger.of(context);
+        final hidden = (usage[s.id] ?? 0) > 0;
         setState(() => _dismissed.add(s.id));
         final files = await _db.removeStyle(s.id);
         await ref.read(imageStoreProvider).deleteAll(files);
+        // Unused styles went through a confirm dialog; used ones are only
+        // hidden, so they get a light tap and an undo instead.
+        if (!hidden) return;
+        Haptics.tap();
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text('「${styleLabel(s)}」已移到歷史圖標'),
+              action: SnackBarAction(
+                label: '復原',
+                onPressed: () async {
+                  await _db.restoreStyle(s.id);
+                  // removeStyle also unpinned it.
+                  if (s.pinned) await _db.setPinned(s.id, true);
+                  if (mounted) setState(() => _dismissed.remove(s.id));
+                },
+              ),
+            ),
+          );
       },
       child: child,
     );
@@ -191,6 +223,7 @@ class _IconLibraryScreenState extends ConsumerState<IconLibraryScreen> {
           IconButton(
             tooltip: '還原',
             onPressed: () async {
+              Haptics.tick();
               await _db.restoreStyle(s.id);
               setState(() => _dismissed.remove(s.id));
             },

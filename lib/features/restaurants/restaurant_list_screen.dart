@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/database.dart';
 import '../../data/providers.dart';
+import '../../widgets/haptics.dart';
 import '../../widgets/thumbnail.dart';
 import '../navigation.dart';
 import 'restaurant_edit_screen.dart';
@@ -28,6 +29,8 @@ class _RestaurantListScreenState extends ConsumerState<RestaurantListScreen> {
       drawer: const AppDrawer(),
       body: ReorderableListView.builder(
         itemCount: items.length,
+        onReorderStart: (_) => Haptics.tick(),
+        onReorderEnd: (_) => Haptics.tap(),
         onReorder: (oldIndex, newIndex) async {
           final list = [...items];
           if (newIndex > oldIndex) newIndex -= 1;

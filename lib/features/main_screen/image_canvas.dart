@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/database.dart';
 import '../../data/providers.dart';
+import '../../widgets/haptics.dart';
 import '../../widgets/sticker.dart';
 
 /// Minimum touch target (dp) for picking up an icon.
@@ -169,6 +170,9 @@ class _ImageCanvasState extends ConsumerState<ImageCanvas> {
     if (wasMulti) return;
 
     if (wasDragging && candidate != null) {
+      // Only the committed drop vibrates. Pick-up does not: a late second
+      // finger cancels the drag (see _onPointerDown) and would leave a false buzz.
+      Haptics.confirm();
       widget.onIconDragged(candidate, _normalize(_toChild(dragPos)));
     } else if (!moved) {
       if (candidate != null) {

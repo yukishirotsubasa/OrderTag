@@ -6,6 +6,7 @@ import '../../data/database.dart';
 import '../../data/image_import.dart';
 import '../../data/providers.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/haptics.dart';
 import '../../widgets/sticker.dart';
 
 const _emojis = [
@@ -230,7 +231,10 @@ class _IconEditorScreenState extends ConsumerState<IconEditorScreen> {
                       divisions: 15,
                       value: _scale,
                       label: '×${_scale.toStringAsFixed(1)}',
-                      onChanged: (v) => setState(() => _scale = v),
+                      onChanged: (v) {
+                        if (v != _scale) Haptics.tick();
+                        setState(() => _scale = v);
+                      },
                     ),
                   ),
                   Text('×${_scale.toStringAsFixed(1)}'),
@@ -293,10 +297,13 @@ class _IconEditorScreenState extends ConsumerState<IconEditorScreen> {
               for (final e in _emojis)
                 InkWell(
                   borderRadius: BorderRadius.circular(8),
-                  onTap: () => setState(() {
-                    _emoji = e;
-                    _error = null;
-                  }),
+                  onTap: () {
+                    Haptics.tick();
+                    setState(() {
+                      _emoji = e;
+                      _error = null;
+                    });
+                  },
                   child: Container(
                     width: 44,
                     height: 44,

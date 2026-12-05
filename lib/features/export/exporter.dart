@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../data/database.dart';
 import '../../data/image_store.dart';
 import '../../data/providers.dart';
+import '../../widgets/haptics.dart';
 import '../../widgets/sticker.dart';
 
 enum ExportTarget { share, gallery }
@@ -27,28 +28,47 @@ Future<void> exportImages(
   final screenWidth = MediaQuery.sizeOf(context).width;
   final db = ref.read(databaseProvider);
   final store = ref.read(imageStoreProvider);
-  final styles = {for (final s in await db.watchIconStyles().first) s.id: s};
-  final settings = await db.watchSettings().first;
 
-  final tmp = await getTemporaryDirectory();
-  // Previous exports are no longer needed once a new one starts.
-  await for (final e in tmp.list()) {
-    if (e is File && p.basename(e.path).startsWith('order_')) await e.delete();
-  }
+  // Rendering full-resolution PNGs takes a while and nothing else on screen
+  // changes, so show that work is going on.
+  final progress = messenger.showSnackBar(
+    const SnackBar(
+      duration: Duration(minutes: 5),
+      content: Row(
+        children: [
+          SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          SizedBox(width: 12),
+          Text('處理中…'),
+        ],
+      ),
+    ),
+  );
   final files = <File>[];
-  for (final image in images) {
-    final icons = await db.placedIconsOf(image.id);
-    final bytes = await renderWithIcons(
-      store: store,
-      image: image,
-      icons: icons,
-      styles: styles,
-      settings: settings,
-      screenWidth: screenWidth,
-    );
-    final f = File(p.join(tmp.path, 'order_${image.id}_${DateTime.now().millisecondsSinceEpoch}.png'));
-    await f.writeAsBytes(bytes);
-    files.add(f);
+  try {
+    final styles = {for (final s in await db.watchIconStyles().first) s.id: s};
+    final settings = await db.watchSettings().first;
+
+    final tmp = await getTemporaryDirectory();
+    // Previous exports are no longer needed once a new one starts.
+    await for (final e in tmp.list()) {
+      if (e is File && p.basename(e.path).startsWith('order_')) await e.delete();
+    }
+    for (final image in images) {
+      final icons = await db.placedIconsOf(image.id);
+      final bytes = await renderWithIcons(
+        store: store,
+        image: image,
+        icons: icons,
+        styles: styles,
+        settings: settings,
+        screenWidth: screenWidth,
+      );
+      final f = File(p.join(tmp.path, 'order_${image.id}_${DateTime.now().millisecondsSinceEpoch}.png'));
+      await f.writeAsBytes(bytes);
+      files.add(f);
+    }
+  } finally {
+    progress.close();
   }
 
   switch (target) {
@@ -60,8 +80,10 @@ Future<void> exportImages(
         for (final f in files) {
           await Gal.putImage(f.path);
         }
+        Haptics.tap();
         messenger.showSnackBar(const SnackBar(content: Text('已存到相簿')));
       } on GalException catch (e) {
+        Haptics.error();
         messenger.showSnackBar(SnackBar(content: Text('無法存到相簿（${e.type.message}）')));
       }
   }
