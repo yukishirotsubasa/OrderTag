@@ -82,6 +82,10 @@ Future<void> startNewRecord(
   WidgetRef ref, {
   bool fromDrawer = false,
 }) async {
+  // The drawer (and its WidgetRef) is disposed once it closes, which happens
+  // before the picker returns. Use the app-wide container for everything
+  // after that point, otherwise the new record is never opened.
+  final container = ProviderScope.containerOf(context);
   final choice = await showDialog<NewRecordChoice>(
     context: context,
     builder: (_) => const _NewRecordDialog(),
@@ -90,15 +94,15 @@ Future<void> startNewRecord(
   final navigator = Navigator.of(context);
   if (fromDrawer) navigator.pop();
 
-  final db = ref.read(databaseProvider);
-  final store = ref.read(imageStoreProvider);
+  final db = container.read(databaseProvider);
+  final store = container.read(imageStoreProvider);
   final now = DateTime.now();
   int? id;
   switch (choice) {
     case PickChoice(:final source):
       final pickContext = navigator.context;
       if (!pickContext.mounted) return;
-      final images = await pickMenuImages(pickContext, ref, source);
+      final images = await pickMenuImages(pickContext, store, source);
       if (images.isEmpty) return;
       id = await db.createRecord(timeRecordName(now), images);
     case RestaurantChoice(:final restaurant):
@@ -109,8 +113,8 @@ Future<void> startNewRecord(
       ];
       id = await db.createRecord(restaurantRecordName(restaurant.name, now), images);
   }
-  await ref.read(currentRecordIdProvider.notifier).open(id);
-  ref.read(pageProvider.notifier).go(AppPage.main);
+  await container.read(currentRecordIdProvider.notifier).open(id);
+  container.read(pageProvider.notifier).go(AppPage.main);
 }
 
 class _NewRecordDialog extends ConsumerStatefulWidget {

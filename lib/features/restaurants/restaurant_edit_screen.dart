@@ -112,7 +112,7 @@ class _RestaurantEditScreenState extends ConsumerState<RestaurantEditScreen> {
   Future<void> _addImages() async {
     final source = await askPickSource(context);
     if (source == null || !mounted) return;
-    final images = await pickMenuImages(context, ref, source);
+    final images = await pickMenuImages(context, ref.read(imageStoreProvider), source);
     setState(() => _items.addAll([for (final img in images) _EditImage(img, isNew: true)]));
   }
 

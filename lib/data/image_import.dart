@@ -20,11 +20,10 @@ Future<void> openAppSettings() => _systemChannel.invokeMethod('openAppSettings')
 /// app directory (long side ≤ 2048px) and returns them. Empty when cancelled.
 Future<List<StoredImage>> pickMenuImages(
   BuildContext context,
-  WidgetRef ref,
+  ImageStore store,
   PickSource source,
 ) async {
   final picker = ImagePicker();
-  final store = ref.read(imageStoreProvider);
   final messenger = ScaffoldMessenger.of(context);
   try {
     final List<XFile> files;

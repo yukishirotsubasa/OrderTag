@@ -309,7 +309,11 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       setState(() => _placingStyleId = null);
       await _db.placeIcon(image.id, placing, p.dx, p.dy);
     } else if (moving != null) {
-      setState(() => _confirmingDelete = false);
+      // One tap-move is one action: leave move mode afterwards.
+      setState(() {
+        _moving = null;
+        _confirmingDelete = false;
+      });
       await _db.movePlacedIcon(moving.id, p.dx, p.dy);
     }
   }
@@ -327,7 +331,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   }
 
   Future<void> _addImages(int recordId, PickSource source, int oldCount) async {
-    final images = await pickMenuImages(context, ref, source);
+    final images = await pickMenuImages(context, ref.read(imageStoreProvider), source);
     if (images.isEmpty) return;
     await _db.addRecordImages(recordId, images);
     setState(() {
