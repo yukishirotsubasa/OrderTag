@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../widgets/dialogs.dart';
 import 'database.dart';
 import 'image_store.dart';
 import 'providers.dart';
@@ -16,8 +17,10 @@ const _maxSide = 2048.0;
 
 Future<void> openAppSettings() => _systemChannel.invokeMethod('openAppSettings');
 
-/// Picks menu images (camera: one, gallery: multiple), stores them in the
-/// app directory (long side ≤ 2048px) and returns them. Empty when cancelled.
+/// Picks menu images and stores them in the app directory (long side
+/// ≤ 2048px). Gallery: multi-select. Camera: after every shot the user is
+/// asked whether to take another one, so several shots can be added at once.
+/// Empty when cancelled before any image was taken.
 Future<List<StoredImage>> pickMenuImages(
   BuildContext context,
   ImageStore store,
@@ -25,24 +28,31 @@ Future<List<StoredImage>> pickMenuImages(
 ) async {
   final picker = ImagePicker();
   final messenger = ScaffoldMessenger.of(context);
+  final result = <StoredImage>[];
   try {
-    final List<XFile> files;
     if (source == PickSource.camera) {
-      final f = await picker.pickImage(
-        source: ImageSource.camera,
-        maxWidth: _maxSide,
-        maxHeight: _maxSide,
-        imageQuality: 90,
-      );
-      files = [?f];
+      while (true) {
+        final shot = await picker.pickImage(
+          source: ImageSource.camera,
+          maxWidth: _maxSide,
+          maxHeight: _maxSide,
+          imageQuality: 90,
+        );
+        if (shot == null) break; // camera cancelled: keep what we already have
+        result.add(await _importAndDiscard(store, shot));
+        if (!context.mounted || !await askTakeAnother(context, result.length)) break;
+      }
     } else {
-      files = await picker.pickMultiImage(
+      final files = await picker.pickMultiImage(
         maxWidth: _maxSide,
         maxHeight: _maxSide,
         imageQuality: 90,
       );
+      for (final f in files) {
+        result.add(await _importAndDiscard(store, f));
+      }
     }
-    return [for (final f in files) await _importAndDiscard(store, f)];
+    return result;
   } on PlatformException catch (e) {
     if (e.code == 'camera_access_denied' || e.code == 'photo_access_denied') {
       messenger.showSnackBar(
@@ -51,7 +61,7 @@ Future<List<StoredImage>> pickMenuImages(
           action: SnackBarAction(label: '前往設定', onPressed: openAppSettings),
         ),
       );
-      return const [];
+      return result; // shots taken before the denial are kept
     }
     rethrow;
   }

@@ -117,3 +117,20 @@ Future<T?> askChoice<T>(
     ),
   );
 }
+
+/// After a camera shot: take another one (true) or finish (false).
+/// Dismissing the dialog counts as finishing.
+Future<bool> askTakeAnother(BuildContext context, int count) async {
+  final result = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => AlertDialog(
+      title: Text('已拍 $count 張'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('完成')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('再拍一張')),
+      ],
+    ),
+  );
+  return result ?? false;
+}
