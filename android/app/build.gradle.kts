@@ -36,6 +36,18 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    // Name the APK `order-tag-<buildType><versionName>.apk`, e.g. order-tag-release1.0.0.apk.
+    // Lands in build/app/outputs/apk/<buildType>/. Flutter's own copy in
+    // build/app/outputs/flutter-apk/ stays `app-<buildType>.apk` because the
+    // flutter tool looks for that name.
+    applicationVariants.all {
+        val variant = this
+        outputs.all {
+            (this as com.android.build.gradle.api.ApkVariantOutput).outputFileName =
+                "order-tag-${variant.buildType.name}${variant.versionName}.apk"
+        }
+    }
 }
 
 flutter {
