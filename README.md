@@ -2,7 +2,7 @@
 
 在菜單照片上釘圖標、標出要點的餐點的 Android App。拍下或選取紙本菜單，在品項上貼上「✓」「2」「小辣」或同行者的頭像，點餐時直接拿給店員或朋友確認。常去的店可以把菜單存成「常用餐廳」，下次免拍照直接套用。
 
-- 平台：Android 7.0（API 24）以上，手機直式
+- 平台：Android 7.0（API 24）以上，手機直式；另有[網頁版原型](#網頁版原型)
 - 資料：全部存在本機，不需網路、不需帳號
 - 介面語言：正體中文
 
@@ -41,6 +41,26 @@
 ### 防誤刪
 
 所有刪除動作（紀錄、圖片、圖標、常用餐廳、歷史圖標）一律需要再次確認。已用在紀錄上的圖標樣式被刪除時改為隱藏到「歷史圖標」，可還原。
+
+## 網頁版原型
+
+[`webapp/`](webapp/) 是同一個點餐流程的網頁輕量版：不用安裝、開網址即用。以 TypeScript + [Vite](https://vite.dev/) 實作、不使用框架，與 Android 版是各自獨立的程式碼，建置後約 18 KB（gzip）。
+
+| 項目 | 網頁版 |
+|---|---|
+| 點餐紀錄、圖片、已放置圖標 | 只存在記憶體，重新整理或關閉分頁後消失 |
+| 圖標庫（文字、數字、Emoji）與設定 | 存在瀏覽器的 `localStorage` |
+| 圖片圖標、常用餐廳 | 不支援 |
+| 存到相簿 | 無法使用，改為分享（Web Share）或下載圖片 |
+| 震動回饋 | 僅 Android 瀏覽器有效 |
+
+```powershell
+cd webapp
+npm install
+npm run dev
+```
+
+推送到 `master`／`main` 且變動 `webapp/` 時，GitHub Actions 會建置並部署到 GitHub Pages（首次需在 repository 的 Settings → Pages 把 Source 設為 GitHub Actions）。詳見 [`docs/`](docs/INDEX.md) 的網頁版文件。
 
 ## 技術棧
 
@@ -112,6 +132,9 @@ lib/
 │   └── navigation.dart        # 側邊抽屜與新增選單
 └── widgets/                   # 共用元件：貼紙繪製、縮圖、確認對話框
 test/                          # 資料庫與 widget 測試
+webapp/                        # 網頁版原型（TypeScript + Vite），獨立於 Flutter 專案
+.github/workflows/             # 網頁版部署到 GitHub Pages 的 workflow
+docs/                          # 已實作內容的說明文件（從 INDEX.md 開始）
 project-planning/              # 產品、技術選型與各功能／畫面的設計文件
 ```
 
