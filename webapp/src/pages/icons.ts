@@ -3,7 +3,7 @@
 import { confirmDelete, toast } from '../dialogs';
 import { h, icon, iconButton } from '../dom';
 import { haptics } from '../haptics';
-import { navigate, type Page } from '../nav';
+import { push, type Page } from '../nav';
 import { enableReorder } from '../reorder';
 import { store } from '../store';
 import { stickerCanvas } from '../sticker';
@@ -43,7 +43,7 @@ export function iconsPage(): Page {
       {
         class: 'row',
         'data-id': s.id,
-        onClick: () => navigate(`#/icon/${s.id}`),
+        onClick: () => push(`#/icon/${s.id}`),
       },
       reorderable
         ? h('span', { class: 'handle', 'aria-label': '拖曳排序', onClick: (e: Event) => e.stopPropagation() }, icon('drag'))
@@ -116,7 +116,7 @@ export function iconsPage(): Page {
     body.append(
       h(
         'button',
-        { class: 'outline-btn wide', type: 'button', onClick: () => navigate('#/icon/new') },
+        { class: 'outline-btn wide', type: 'button', onClick: () => push('#/icon/new') },
         icon('add', 20),
         '新增圖標',
       ),

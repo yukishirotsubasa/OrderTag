@@ -3,7 +3,7 @@
 import { confirmDelete, sourceSheet, toast } from './dialogs';
 import { h, icon, iconButton } from './dom';
 import { timeRecordName } from './logic';
-import { navigate, openDrawer } from './nav';
+import { goTop, openDrawer } from './nav';
 import { pickMenuImages, type PickSource } from './picker';
 import { store, type OrderRecord } from './store';
 
@@ -26,7 +26,7 @@ export function startNewRecord(): void {
       if (images.length === 0) return;
       const id = store.createRecord(timeRecordName(new Date()), images);
       store.open(id);
-      navigate('#/');
+      goTop('#/');
     })();
   });
 }

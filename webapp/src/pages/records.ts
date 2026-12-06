@@ -2,7 +2,7 @@
 
 import { actionSheet, askText } from '../dialogs';
 import { h, iconButton } from '../dom';
-import { navigate, type Page } from '../nav';
+import { goTop, type Page } from '../nav';
 import { store } from '../store';
 import { appBar, deleteRecordWithConfirm, menuButton } from '../ui';
 
@@ -30,7 +30,7 @@ export function recordsPage(): Page {
             tabindex: 0,
             onClick: () => {
               store.open(rec.id);
-              navigate('#/');
+              goTop('#/');
             },
           },
           thumb,

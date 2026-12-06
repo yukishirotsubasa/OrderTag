@@ -6,7 +6,7 @@ import { h, icon, iconButton } from '../dom';
 import { exportImages } from '../exporter';
 import { haptics } from '../haptics';
 import { computeShortcuts, type IconStyle } from '../logic';
-import { navigate, type Page } from '../nav';
+import { depth, push, type Page } from '../nav';
 import { pickMenuImages, type PickSource } from '../picker';
 import { Stage } from '../stage';
 import { store, type OrderRecord, type Placed, type RecordImage } from '../store';
@@ -67,7 +67,7 @@ export function mainPage(): Page {
   window.addEventListener('popstate', onPop);
   function syncHistory(): void {
     if (hasMode() && !modePushed) {
-      history.pushState({ mode: true }, '');
+      history.pushState({ mode: true, d: depth() }, '');
       modePushed = true;
     } else if (!hasMode() && modePushed) {
       modePushed = false;
@@ -394,7 +394,7 @@ export function mainPage(): Page {
       ...sc.recent.map(chip),
     );
     shortcutHost.replaceChildren(
-      h('div', { class: 'shortcut-bar' }, chips, iconButton('add', '新增圖標', () => navigate('#/icon/new'))),
+      h('div', { class: 'shortcut-bar' }, chips, iconButton('add', '新增圖標', () => push('#/icon/new'))),
     );
     chips.scrollLeft = keep;
   }

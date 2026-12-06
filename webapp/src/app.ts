@@ -1,7 +1,7 @@
 // App shell: hash router + slide-in drawer.
 
 import { h, icon } from './dom';
-import { currentHash, nav, navigate, setDrawerOpener, type Page } from './nav';
+import { currentHash, goTop, REFRESH_EVENT, setDrawerOpener, type Page } from './nav';
 import { editorPage } from './pages/editor';
 import { iconsPage } from './pages/icons';
 import { mainPage } from './pages/main';
@@ -38,7 +38,7 @@ export function mountApp(host: HTMLElement): void {
         type: 'button',
         onClick: () => {
           closeDrawer();
-          navigate(hash);
+          goTop(hash);
         },
       },
       icon(iconName),
@@ -75,14 +75,18 @@ export function mountApp(host: HTMLElement): void {
 
   let page: Page | null = null;
   let lastHash = currentHash();
-  const show = () => {
+  const show = (force = false) => {
     const hash = currentHash();
-    if (hash !== lastHash) nav.previous = lastHash;
+    if (!force && page && hash === lastHash) return;
     lastHash = hash;
     page?.destroy();
     page = resolve(hash);
     content.replaceChildren(page.el);
   };
-  window.addEventListener('hashchange', show);
-  show();
+  // hashchange covers our own push/replace and most back/forward traversals;
+  // popstate covers engines that skip hashchange for pushState entries.
+  window.addEventListener('hashchange', () => show());
+  window.addEventListener('popstate', () => show());
+  window.addEventListener(REFRESH_EVENT, () => show(true));
+  show(true);
 }

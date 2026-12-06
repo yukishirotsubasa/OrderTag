@@ -4,7 +4,7 @@ import { askUnsavedChanges } from '../dialogs';
 import { h, iconButton } from '../dom';
 import { haptics } from '../haptics';
 import { ICON_BASE_HEIGHT, MAX_ICON_SCALE, MIN_ICON_SCALE, type IconType } from '../logic';
-import { navigate, nav, type Page } from '../nav';
+import { back, type Page } from '../nav';
 import { store } from '../store';
 import { stickerCanvas } from '../sticker';
 import { appBar } from '../ui';
@@ -28,7 +28,6 @@ interface Form {
 
 export function editorPage(styleId: number | null): Page {
   const original = styleId === null ? undefined : store.style(styleId);
-  const returnTo = nav.previous && !nav.previous.startsWith('#/icon/') ? nav.previous : '#/icons';
 
   const form: Form = {
     type: original?.type ?? 'text',
@@ -64,10 +63,10 @@ export function editorPage(styleId: number | null): Page {
   }
 
   async function close(): Promise<void> {
-    if (!dirty()) return navigate(returnTo);
+    if (!dirty()) return back('#/icons');
     const choice = await askUnsavedChanges();
-    if (choice === 'discard') navigate(returnTo);
-    else if (choice === 'save' && save()) navigate(returnTo);
+    if (choice === 'discard') back('#/icons');
+    else if (choice === 'save' && save()) back('#/icons');
   }
 
   function previewRow(): HTMLElement {
@@ -196,7 +195,7 @@ export function editorPage(styleId: number | null): Page {
               class: 'text-btn',
               type: 'button',
               onClick: () => {
-                if (save()) navigate(returnTo);
+                if (save()) back('#/icons');
               },
             },
             '完成',

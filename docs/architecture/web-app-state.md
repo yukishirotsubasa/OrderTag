@@ -1,5 +1,5 @@
 ---
-keywords: [store, ordertag.web.v1, computeShortcuts, removeStyle, cleanupHiddenStyles, hashchange]
+keywords: [store, ordertag.web.v1, computeShortcuts, removeStyle, cleanupHiddenStyles, hashchange, goTop]
 updated: 2026-12-06
 ---
 
@@ -55,7 +55,7 @@ Android 版的資料規則見 [資料模型與資料庫](data-model.md)。
 
 ### 頁面導覽
 
-- 路由取自網址的 hash，每次 `hashchange` 重新建立目前頁面：
+- 路由取自網址的 hash，hash 改變（`hashchange` 或 `popstate`）時重新建立目前頁面：
 
 | hash | 頁面 |
 |---|---|
@@ -65,7 +65,10 @@ Android 版的資料規則見 [資料模型與資料庫](data-model.md)。
 | `#/settings` | 設定 |
 | `#/icon/new`、`#/icon/<id>` | 圖標編輯器 |
 
-- 圖標編輯器完成或關閉後回到進入前的頁面，進入前不是頁面或是編輯器時回到 `#/icons`。
+- 歷史紀錄最多三層：根（主畫面）→ 側選單目標頁（`#/records`、`#/icons`、`#/settings`）→ 圖標編輯器。深度記在 `history.state` 的 `d`。
+- 側選單切頁（`goTop`）不疊歷史：在主畫面時新增一層，在其他頁時取代該層；因此任一頁按瀏覽器返回都一步回到主畫面。
+- 回到主畫面（開啟紀錄、新增紀錄）時以 `history.go` 退回根層，不新增歷史。
+- 圖標編輯器以 `push` 疊在目前頁面上；完成或關閉時以 `back` 退回上一層，沒有上一層（直接開啟編輯器網址）時改為取代成 `#/icons`。
 - 沒有紀錄時，主畫面只顯示「新增」與一段說明紀錄不會保留的文字。
 
 ### 主畫面模式
