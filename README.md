@@ -112,7 +112,7 @@ flutter test
 flutter build apk --release
 ```
 
-產物位於 `build/app/outputs/flutter-apk/app-release.apk`。
+產物以 `order-tag-<buildType><versionName>.apk`（如 `order-tag-release1.0.1.apk`）命名，位於 `build/app/outputs/apk/release/`；`build/app/outputs/flutter-apk/app-release.apk` 為 Flutter 工具用的同一份固定名稱副本。版號在 `pubspec.yaml` 的 `version`。
 
 > 目前 release 建置使用 debug 簽章（見 `android/app/build.gradle.kts`），僅適合自行安裝測試。要上架 Google Play 需另外設定正式簽章，keystore 與 `key.properties` 已在 `.gitignore` 中排除。
 
